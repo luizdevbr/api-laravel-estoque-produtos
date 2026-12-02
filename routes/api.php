@@ -2,10 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/status', function () {
-    return response()->json(
-        [
-            'status' => 'Tudo ok'
-        ]
-    );
+Route::prefix('v1')->group(function(){
+    require base_path('routes/api_v1.php');
 });
