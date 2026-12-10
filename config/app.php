@@ -123,4 +123,7 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    // custom constants
+    'maintenance_mode' => env('API_MAINTENANCE_MODE', false),
+
 ];
