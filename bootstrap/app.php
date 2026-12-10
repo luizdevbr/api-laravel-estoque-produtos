@@ -2,10 +2,13 @@
 
 use App\Http\Middleware\CorrelationIdMiddleware;
 use App\Http\Middleware\MaintenanceModeMiddleware;
+use App\Services\ApiResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -24,9 +27,20 @@ return Application::configure(basePath: dirname(__DIR__))
             MaintenanceModeMiddleware::class
         ]);
 
+        $middleware->api(prepend: [
+            ThrottleRequests::class.':api'
+        ]);
+
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function(ThrottleRequestsException $e, $request){
+            return ApiResponse::error(
+                'Too many requests',
+                429
+            );
+        });    
     })->create();
