@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CategoryResource;
+use App\Http\Resources\MovementResource;
 use App\Http\Resources\ProductResource;
 use App\Models\Category;
+use App\Models\Movement;
 use App\Models\Product;
 use App\Services\ApiResponse;
 
@@ -46,4 +48,15 @@ class MainController extends Controller
             'totalProducts' => $products->count(),
         ]);
     }
+
+    public function listMovements()
+    {
+        $movements = Movement::with('product.category')->get();
+
+        return ApiResponse::success([
+            'movements' => MovementResource::collection($movements),
+            'totalMovements' => $movements->count(),
+        ]);
+    }
+
 }

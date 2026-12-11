@@ -7,3 +7,4 @@ Route::get('/status', [MainController::class, 'status']);
 
 Route::get('/categories', [MainController::class, 'listCategories']);
 Route::get('/products', [MainController::class, 'listProducts']);
+Route::get('/movements', [MainController::class, 'listMovements']);
