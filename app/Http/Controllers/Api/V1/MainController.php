@@ -22,7 +22,7 @@ class MainController extends Controller
                 'serverTime' => now()->toTimeString(),
                 'serverTimestamp' => now()->timestamp,
                 'serverTimezone' => now()->timezoneName,
-                'apiVersion' => 'v1' 
+                'apiVersion' => 'v1',
             ]
         );
     }
@@ -30,7 +30,7 @@ class MainController extends Controller
     public function listCategories()
     {
         $categories = Category::all();
-        
+
         return ApiResponse::success([
             'categories' => CategoryResource::collection($categories),
             'totalCategories' => $categories->count(),
@@ -40,8 +40,6 @@ class MainController extends Controller
     public function listProducts()
     {
         $products = Product::with('category')->get();
-    
-
 
         return ApiResponse::success([
             'products' => ProductResource::collection($products),
@@ -59,4 +57,52 @@ class MainController extends Controller
         ]);
     }
 
+    public function getCategory($id)
+    {
+        $category = Category::find($id);
+        if (! $category) {
+            return ApiResponse::error("Category with id {$id} not found.", 404);
+        }
+
+        return ApiResponse::success([
+            'category' => new CategoryResource($category),
+        ]);
+
+    }
+
+    public function getProduct($id)
+    {
+        $product = Product::find($id);
+        if(!$product){
+            return ApiResponse::error("Product with id {$id} not found.", 404);
+        }
+
+        return ApiResponse::success([
+            'product' => new ProductResource($product),
+        ]);
+    }
+
+    public function getProductsByCategory($id)
+    {
+        $category = Category::find($id);
+        if(!$category){
+            return ApiResponse::error("Category with id {$id} not found.", 404);
+        }
+
+        $products = Product::where('category_id', $id)
+                            ->get()
+                            ->toResourceCollection(ProductResource::class)
+                            ->resolve();
+
+        $products = array_map(function($product) {
+            unset($product['category']);
+            return $product;
+        }, $products);
+
+        return ApiResponse::success([
+            'category' => new CategoryResource($category),
+            'products' => $products,
+            'totalProducts' => count($products),
+        ]);
+    }
 }
