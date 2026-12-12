@@ -13,3 +13,5 @@ Route::get('/categories/{id}', [MainController::class, 'getCategory']);
 Route::get('/products/{id}', [MainController::class, 'getProduct']);
 
 Route::get('/categories/{id}/products', [MainController::class, 'getProductsByCategory']);
+
+Route::get('/movements/ordered/{field}/{direction}', [MainController::class, 'listMovementsOrdered']);

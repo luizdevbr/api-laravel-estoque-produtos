@@ -128,4 +128,36 @@ class MainController extends Controller
             'totalProducts' => count($products),
         ]);
     }
+
+    public function listMovementsOrdered($field, $direction)
+    {
+        $validFields = ['id', 'product_id', 'quantity', 'movement_type', 'created_at', 'updated_at'];
+        $validDirections = ['asc', 'desc'];
+
+        if(!in_array($field, $validFields)){
+            return ApiResponse::error("Invalid field for ordering: {$field}", 400);
+        }
+
+        if(!in_array($direction, $validDirections)){
+            return ApiResponse::error("Invalid direction for ordering: {$direction}", 400);
+        }
+        
+        $perPage = request()->get('per_page', 10);
+
+        $movements = Movement::with('product.category')
+                                ->orderBy($field, $direction)    
+                                ->paginate($perPage);
+                                
+
+        return ApiResponse::success([
+            'movements' => MovementResource::collection($movements),
+            'pagination' => [
+                'current_page' => $movements->currentPage(),
+                'last_page' => $movements->lastPage(),
+                'per_page' => $movements->perPage(),
+                'total' => $movements->total()
+            ],
+        ]);
+
+    }
 }
