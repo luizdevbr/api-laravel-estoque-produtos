@@ -29,31 +29,54 @@ class MainController extends Controller
 
     public function listCategories()
     {
-        $categories = Category::all();
+
+        $perPage = request()->get('per_page', 15);
+
+        $categories = Category::paginate($perPage);
 
         return ApiResponse::success([
             'categories' => CategoryResource::collection($categories),
-            'totalCategories' => $categories->count(),
+            'pagination' => [
+                'current_page' => $categories->currentPage(),
+                'last_page' => $categories->lastPage(),
+                'per_page' => $categories->perPage(),
+                'total' => $categories->total()
+            ],
         ]);
     }
 
     public function listProducts()
     {
-        $products = Product::with('category')->get();
+        $perPage = request()->get('per_page', 15);
+
+
+        $products = Product::with('category')->paginate($perPage);
 
         return ApiResponse::success([
             'products' => ProductResource::collection($products),
-            'totalProducts' => $products->count(),
+            'pagination' => [
+                'current_page' => $products->currentPage(),
+                'last_page' => $products->lastPage(),
+                'per_page' => $products->perPage(),
+                'total' => $products->total()
+            ],
         ]);
     }
 
     public function listMovements()
     {
-        $movements = Movement::with('product.category')->get();
+        $perPage = request()->get('per_page', 10);
+
+        $movements = Movement::with('product.category')->paginate($perPage);
 
         return ApiResponse::success([
             'movements' => MovementResource::collection($movements),
-            'totalMovements' => $movements->count(),
+            'pagination' => [
+                'current_page' => $movements->currentPage(),
+                'last_page' => $movements->lastPage(),
+                'per_page' => $movements->perPage(),
+                'total' => $movements->total()
+            ],
         ]);
     }
 
