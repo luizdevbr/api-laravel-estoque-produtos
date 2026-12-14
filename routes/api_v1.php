@@ -19,3 +19,7 @@ Route::get('/movements/ordered/{field}/{direction}', [MainController::class, 'li
 Route::post('/categories/create', [MainController::class, 'createCategory']);
 Route::post('/products/create', [MainController::class, 'createProduct']);
 Route::post('/movements/create', [MainController::class, 'createMovement']);
+
+Route::put('/categories/{id}/update', [MainController::class, 'updateCategory']);
+Route::put('/products/{id}/update', [MainController::class, 'updateProduct']);
+Route::put('/movements/{id}/update', [MainController::class, 'updateMovement']);
