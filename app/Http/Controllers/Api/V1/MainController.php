@@ -285,4 +285,49 @@ class MainController extends Controller
             "Movement updated successfully.",
         );
     }
+
+    public function deleteMovement($id)
+    {
+        $movement = Movement::find($id);
+        if(!$movement){
+            return ApiResponse::error("Movement with id {$id} not found.", 404);
+        }
+
+        $movement->delete();
+
+        return ApiResponse::success(
+            [],
+            "Movement deleted successfully."
+        );
+    }
+
+    public function deleteProduct($id)
+    {
+        $product = Product::find($id);
+        if(!$product){
+            return ApiResponse::error("Product with id {$id} not found.", 404);
+        }
+
+        $product->delete();
+
+        return ApiResponse::success(
+            [],
+            "Product deleted successfully."
+        );
+    }
+
+    public function deleteCategory($id)
+    {
+        $category = Category::find($id);
+        if(!$category){
+            return ApiResponse::error("Category with id {$id} not found.", 404);
+        }
+
+        $category->delete();
+
+        return ApiResponse::success(
+            [],
+            "Category deleted successfully."
+        );
+    }
 }
