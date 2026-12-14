@@ -34,9 +34,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
 
         // Rate Limiting
         $exceptions->render(function(ThrottleRequestsException $e, $request){
@@ -52,6 +49,17 @@ return Application::configure(basePath: dirname(__DIR__))
                 return ApiResponse::error(
                     code: 422,
                     errors: $e->errors()
+                );
+            }
+        });
+
+        // Everything Else
+        $exceptions->render(function(\Exception $e, Request $request){
+            if($request->is('api/*')){
+                return ApiResponse::error(
+                    message: "An unexpected error occurred.",
+                    code: 500,
+                    errors: [$e->getMessage()]
                 );
             }
         });
