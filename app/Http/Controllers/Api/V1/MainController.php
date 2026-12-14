@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Movement;
 use App\Models\Product;
 use App\Services\ApiResponse;
+use Illuminate\Http\Request;
 
 class MainController extends Controller
 {
@@ -159,5 +160,61 @@ class MainController extends Controller
             ],
         ]);
 
+    }
+
+    public function createCategory(Request $request)
+    {
+        $data = $request->validate(
+            [
+                'name' => 'required|string|max:50|unique:categories,name',
+                'description' => 'nullable|string'
+            ],
+        );
+
+        $category = Category::create($data);
+
+        return ApiResponse::success(
+            new CategoryResource($category),
+            "Category created successfully.", 
+            201
+        );
+    } 
+
+    public function createProduct(Request $request)
+    {
+        $data = $request->validate(
+            [
+                'name' => 'required|string|max:50|unique:products,name',
+                'description' => 'nullable|string',
+                'category_id' => 'required|exists:categories,id'
+            ],
+        );
+
+        $product = Product::create($data);
+
+        return ApiResponse::success(
+            new ProductResource($product),
+            "Product created successfully.", 
+            201
+        );
+    }
+
+    public function createMovement(Request $request)
+    {
+        $data = $request->validate(
+            [
+                'product_id' => 'required|exists:products,id',
+                'quantity' => 'required|integer|min:1',
+                'movement_type' => 'required|in:in,out'
+            ],
+        );
+
+        $movement = Movement::create($data);
+
+        return ApiResponse::success(
+            new MovementResource($movement),
+            "Movement created successfully.", 
+            201
+        );
     }
 }
