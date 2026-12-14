@@ -217,4 +217,72 @@ class MainController extends Controller
             201
         );
     }
+
+    public function updateCategory(Request $request, $id)
+    {
+        $category = Category::find($id);
+        if(!$category){
+            return ApiResponse::error("Category with id {$id} not found", 404);
+        }
+
+        $data = $request->validate(
+            [
+                'name' => 'string|max:50|unique:categories,name,' . $id,
+                'description' => 'nullable|string'
+            ]
+        );
+
+        $category->update($data);
+
+        return ApiResponse::success(
+            new CategoryResource($category),
+            "Category updated successfully.",
+        );
+    }
+
+    public function updateProduct(Request $request, $id)
+    {
+        $product = Product::find($id);
+        if(!$product){
+            return ApiResponse::error("Product with id {$id} not found", 404);
+        }
+
+        $data = $request->validate(
+            [
+                'name' => 'string|max:50|unique:products,name,' . $id,
+                'description' => 'nullable|string',
+                'category_id' => 'exists:categories,id'
+            ]
+        );
+
+        $product->update($data);
+
+        return ApiResponse::success(
+            new ProductResource($product),
+            "Category updated successfully.",
+        );
+    }
+
+    public function updateMovement(Request $request, $id)
+    {
+        $movement = Movement::find($id);
+        if(!$movement){
+            return ApiResponse::error("Movement with id {$id} not found", 404);
+        }
+
+        $data = $request->validate(
+            [
+                'product_id' => 'integer|exists:products,id',
+                'quantity' => 'integer|min:1',
+                'movement_type' => 'in:in,out',
+            ]
+        );
+
+        $movement->update($data);
+
+        return ApiResponse::success(
+            new MovementResource($movement),
+            "Movement updated successfully.",
+        );
+    }
 }
