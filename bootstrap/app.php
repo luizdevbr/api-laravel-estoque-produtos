@@ -38,7 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Rate Limiting
         $exceptions->render(function(ThrottleRequestsException $e, $request){
             return ApiResponse::error(
-                'Too many requests',
+                'Too many requests.',
                 429
             );
         }); 
@@ -56,6 +56,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // Everything Else
         $exceptions->render(function(\Exception $e, Request $request){
             if($request->is('api/*')){
+
+                if($e->getMessage() == "Route [login] not defined."){
+                    return ApiResponse::error(
+                        message: "Invalid or missing authentication token.",
+                        code: 401
+                    );
+                }
+
                 return ApiResponse::error(
                     message: "An unexpected error occurred.",
                     code: 500,
