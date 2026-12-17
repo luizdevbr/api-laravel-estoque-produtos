@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\User;
 use App\Services\ApiResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -15,16 +15,16 @@ class AuthController extends Controller
         $credentials = $request->validate(
             [
                 'email' => 'required|email',
-                'password' => 'required|string'
+                'password' => 'required|string',
             ]
         );
 
         $user = User::where('email', $credentials['email'])->first();
-        if(!$user){
+        if (! $user) {
             return ApiResponse::error('Invalid credentials.', 401);
         }
 
-        if(!Hash::check($credentials['password'], $user->password)){
+        if (! Hash::check($credentials['password'], $user->password)) {
             return ApiResponse::error('Invalid credentials.', 401);
         }
 
@@ -33,5 +33,12 @@ class AuthController extends Controller
                 'token' => $user->createToken($user->name, json_decode($user->abilities))->plainTextToken,
             ]
         );
+    }
+
+    public function logout(Request $request) 
+    {
+        $request->user()->currentAccessToken()->delete();
+        
+        return ApiResponse::success([], "Logged out successfully.");
     }
 }

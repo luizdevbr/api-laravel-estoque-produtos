@@ -10,6 +10,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/status', [MainController::class, 'status']);
 
+    Route::post('/logout', [AuthController::class, 'logout']);
+
     Route::middleware('ability:read')->group(function () {
 
         Route::get('/categories', [MainController::class, 'listCategories']);
