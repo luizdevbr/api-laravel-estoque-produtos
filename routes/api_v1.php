@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
 
+Route::middleware('auth:sanctum')->group(function(){
+
 Route::get('/status', [MainController::class, 'status']);
 
 Route::get('/categories', [MainController::class, 'listCategories']);
@@ -30,3 +32,5 @@ Route::put('/movements/{id}/update', [MainController::class, 'updateMovement']);
 Route::delete('/movements/{id}/delete', [MainController::class, 'deleteMovement']);
 Route::delete('/products/{id}/delete', [MainController::class, 'deleteProduct']);
 Route::delete('/categories/{id}/delete', [MainController::class, 'deleteCategory']);
+
+});
