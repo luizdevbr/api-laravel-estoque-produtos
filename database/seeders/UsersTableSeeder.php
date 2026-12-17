@@ -20,18 +20,21 @@ class UsersTableSeeder extends Seeder
                 'email' => 'consumidor1@gmail.com',
                 'email_verified_at' => now(),
                 'password' => bcrypt('abc123'),
+                'abilities' => json_encode(['read']),
             ],
             [
                 'name' => 'consumidor 2',
                 'email' => 'consumidor2@gmail.com',
                 'email_verified_at' => now(),
                 'password' => bcrypt('abc123'),
+                'abilities' => json_encode(['read', 'write']),
             ],
             [
                 'name' => 'consumidor 3',
                 'email' => 'consumidor3@gmail.com',
                 'email_verified_at' => now(),
                 'password' => bcrypt('abc123'),
+                'abilities' => json_encode(['read', 'write', 'delete']),
             ],
         ];
 
