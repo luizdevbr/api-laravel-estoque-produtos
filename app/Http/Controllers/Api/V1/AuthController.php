@@ -30,7 +30,7 @@ class AuthController extends Controller
 
         return ApiResponse::success(
             [
-                'token' => $user->createToken($user->name)->plainTextToken,
+                'token' => $user->createToken($user->name, ['read'])->plainTextToken,
             ]
         );
     }

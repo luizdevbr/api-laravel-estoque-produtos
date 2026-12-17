@@ -10,6 +10,9 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,33 +22,48 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        
+
         $middleware->api(prepend: [
-            CorrelationIdMiddleware::class
+            CorrelationIdMiddleware::class,
         ]);
 
         $middleware->api(prepend: [
-            MaintenanceModeMiddleware::class
+            MaintenanceModeMiddleware::class,
         ]);
 
         $middleware->api(prepend: [
-            ThrottleRequests::class.':api'
+            ThrottleRequests::class.':api',
+        ]);
+
+        $middleware->alias([
+            'abilities' => CheckAbilities::class,
+            'ability' => CheckForAnyAbility::class,
         ]);
 
     })
     ->withExceptions(function (Exceptions $exceptions): void {
 
         // Rate Limiting
-        $exceptions->render(function(ThrottleRequestsException $e, $request){
+        $exceptions->render(function (ThrottleRequestsException $e, $request) {
             return ApiResponse::error(
                 'Too many requests.',
                 429
             );
-        }); 
+        });
+
+        // Sanctum AccessDenied
+        $exceptions->render(function (AccessDeniedHttpException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return ApiResponse::error(
+                    message: $e->getMessage(),
+                    code: 403
+                );
+            }
+        });
 
         // Validation Errors
-        $exceptions->render(function(ValidationException $e, Request $request){
-            if($request->is('api/*')){
+        $exceptions->render(function (ValidationException $e, Request $request) {
+            if ($request->is('api/*')) {
                 return ApiResponse::error(
                     code: 422,
                     errors: $e->errors()
@@ -54,18 +72,18 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         // Everything Else
-        $exceptions->render(function(\Exception $e, Request $request){
-            if($request->is('api/*')){
+        $exceptions->render(function (Exception $e, Request $request) {
+            if ($request->is('api/*')) {
 
-                if($e->getMessage() == "Route [login] not defined."){
+                if ($e->getMessage() == 'Route [login] not defined.') {
                     return ApiResponse::error(
-                        message: "Invalid or missing authentication token.",
+                        message: 'Invalid or missing authentication token.',
                         code: 401
                     );
                 }
 
                 return ApiResponse::error(
-                    message: "An unexpected error occurred.",
+                    message: 'An unexpected error occurred.',
                     code: 500,
                     errors: [$e->getMessage()]
                 );
